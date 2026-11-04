@@ -17,7 +17,8 @@ rend pas multimodale une phrase portant déjà toute la commande.
 
 Grammaire vocale : créer/dessiner, déplacer, les noms des formes/couleurs,
 « cet objet » / « cette forme » / « ce rectangle », « ici », « de cette
-couleur », « valider » et « annuler ». Les fragments sont cumulés. Les ordres
+couleur », et « annuler ». Les contrôles « valider » / « confirmer la commande »
+sont facultatifs. Les fragments sont cumulés. Les ordres
 couleur-position et position-couleur sont acceptés. Pour créer, couleur et
 position sont optionnelles : bleu et centre (400,300) par défaut. Pour déplacer,
 source et destination sont obligatoires; la couleur est un filtre de sélection.
@@ -28,7 +29,10 @@ l'export automatique. Plusieurs variantes d'un même nom sont sauvegardées.
 Le recognizer du cours est adapté : rééchantillonnage à 64 points, translation
 et échelle normalisées, orientation conservée, contours comparés dans les
 deux sens et avec différents départs. Sans cette adaptation, la normalisation
-en rotation rend rectangle et losange difficiles à distinguer. Le seuil est 0,65.
+en rotation rend rectangle et losange difficiles à distinguer. Le seuil gestuel est 0,65.
+Pour la parole : 0,45; pour les mots courts « valider/annuler » : 0,20.
+Un essai réel a donné 0,849 pour la phrase complète et 0,214 pour « valider ».
+Ces seuils distincts corrigent le rejet observé, sans supprimer les gardes d'exécution.
 
 Les modèles ajoutés par script sont géométriques. Ils ne sont pas présentés
 comme des gestes appris auprès d'utilisateurs. Les modèles déjà présents dans
@@ -36,8 +40,11 @@ le prototype sont conservés. Des tracés personnels peuvent être ajoutés avec
 
 ## 2. Temps et chronogrammes
 
-Une commande est une transaction terminée par « valider ». Cela laisse le
-temps d'ajouter des attributs optionnels sans déclenchement prématuré. Un clic
+Une commande complète est exécutée après trois secondes sans nouveau complément.
+Chaque nouvelle information relance ce délai. Les attributs optionnels doivent
+arriver avant cette clôture temporelle. « Valider » ou « confirmer la commande »
+permettent une exécution immédiate, mais ne sont pas requis par le sujet.
+Ce choix évite de dépendre de la reconnaissance d'un mot de clôture. Un clic
 et une désignation sont associés si leur écart de réception est inférieur ou
 égal à trois secondes. Un clic est consommé une seule fois. Les références
 sont traitées dans l'ordre prononcé, puis avec le clic disponible le plus
@@ -52,7 +59,7 @@ de conception, pas des valeurs établies par une étude utilisateur.
 | 2 s | rouge | | | couleur |
 | 3 s | | | (180,180) | clic tamponné |
 | 4 s | ici | | | destination résolue |
-| 5 s | valider | | | rectangle rouge créé |
+| 7 s | | | | après 3 s sans complément : rectangle rouge créé |
 
 | Temps | Parole | Geste | Pointage | Résultat |
 |---|---|---|---|---|
@@ -61,7 +68,7 @@ de conception, pas des valeurs établies par une étude utilisateur.
 | 2 s | | | objet | source résolue |
 | 3 s | ici | | | référence destination |
 | 4 s | | | (500,300) | destination résolue |
-| 5 s | valider | | | objet déplacé |
+| 7 s | | | | après 3 s sans complément : objet déplacé |
 
 Variantes de prélèvement : « de cette couleur ici » demande d'abord le clic
 couleur, puis le clic destination; « ici de cette couleur » inverse les clics.
@@ -98,6 +105,7 @@ classDiagram
     pointage()
     resoudre()
     valider()
+    essayer_execution_automatique()
     verifier_delai()
   }
   class Objet {
@@ -125,7 +133,7 @@ accents UTF-8/CP1252 est repris de main, sans modifier la bibliothèque install�
 
 ## 4. Automate et matrice états/événements
 
-Événements : parole, geste, clic, validation, annulation, expiration. Actions :
+Événements : parole, geste, clic, validation, stabilité de 3 s, annulation, expiration. Actions :
 stocker, apparier, vérifier les gardes, sélectionner, envoyer l'objet, réinitialiser.
 
 ```mermaid
@@ -135,7 +143,7 @@ stateDiagram-v2
   COLLECTE --> COLLECTE : complément et fusion
   COLLECTE --> ATTENTE : valider / incomplet
   ATTENTE --> COLLECTE : complément
-  COLLECTE --> EXECUTION : valider / prêt
+  COLLECTE --> EXECUTION : valider ou 3 s sans complément / prêt
   ATTENTE --> EXECUTION : valider / prêt
   COLLECTE --> AMBIGUITE : prélèvement non unique
   AMBIGUITE --> COLLECTE : précision
@@ -151,14 +159,18 @@ stateDiagram-v2
   AMBIGUITE --> REPOS : annuler ou expiration
 ```
 
-| État | Parole/geste/clic valide | Valider | Annuler / expiration | Invalide |
+| État | Parole/geste/clic valide | Valider / stabilité 3 s | Annuler / expiration | Invalide |
 |---|---|---|---|---|
-| REPOS | COLLECTE, mémoriser | ATTENTE, préciser les manques | REPOS, reset | conserver |
+| REPOS | COLLECTE, mémoriser | Valider : ATTENTE; auto : rien | REPOS, reset | conserver |
 | COLLECTE | fusion, ou ERREUR/AMBIGUITE selon le cas | vérifier les gardes | REPOS, reset | conserver |
 | ATTENTE | COLLECTE, compléter | revérifier les gardes | REPOS, reset | conserver |
 | AMBIGUITE | précision puis nouvelle sélection | exécuter si unique | REPOS, reset | conserver |
 | ERREUR | bloquer | bloquer | REPOS, reset | conserver |
 | EXECUTION | transitoire, aucun événement externe | envoi puis REPOS; absence de palette : ATTENTE | non applicable | non applicable |
+
+L'événement automatique est traité seulement en COLLECTE et lorsque tous les
+champs obligatoires, les références et la complémentarité sont satisfaits.
+Les états ERREUR et AMBIGUITE ne déclenchent jamais une opération automatique.
 
 Gardes de création : action et forme connues, références résolues et deux
 modalités utiles. Gardes de déplacement : action, source et destination,
@@ -194,7 +206,7 @@ les objets. La palette n'affiche aucun bouton d'action.
 ![Déplacement du cercle rouge](capture_deplacement.png)
 
 Après « déplacer ce cercle rouge ici », clic source, clic destination et
-« valider », seul l'objet 1 passe de (180,180) à (600,300).
+trois secondes sans complément, seul l'objet 1 passe de (180,180) à (600,300).
 Ces captures proviennent d'exemples rejoués automatiquement, pas d'un essai humain.
 
 ## 6. Validation et limites
@@ -208,11 +220,14 @@ compile le vrai code Processing et classe cinq tracés indépendants des modèle
 puis vérifie l'apprentissage/export/import de plusieurs variantes dans un
 dossier temporaire. Tkinter et la confirmation de synthèse ppilot5 sont testés.
 
-SAPI français charge la grammaire et accepte 60 phrases en émulation, avec la
+SAPI français charge la grammaire et accepte 64 phrases en émulation, avec la
 valeur sémantique attendue. Le vrai agent sra5 a chargé la grammaire et transmis
-des phrases reconnues sur le poste. Une création complète à la voix, l'écoute
-par l'utilisateur et les performances sur ses gestes restent à confirmer : les
-tests logiciels et les captures ne constituent pas une mesure utilisateur.
+des phrases reconnues sur le poste. L'utilisateur confirme la création par le
+simulateur et le retour sonore. Des tracés humains triangle et rectangle ont
+été reconnus (0,79 et 0,84/0,89). Une création complète exclusivement à la voix
+reste à confirmer. L'exécution automatique sans aucun message de validation est
+testée de bout en bout dans la version finale. Aucun taux de réussite utilisateur
+n'est déduit de ces essais.
 
 Limites : seuils à calibrer, possibilité de débordement si une forme est placée
 près du bord, appariement temporel déterministe sans compréhension de l'intention.

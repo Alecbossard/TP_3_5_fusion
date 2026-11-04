@@ -38,7 +38,10 @@ class Objet:
 class ControleurFusion:
     DELAI_COMMANDE = 30.0
     DELAI_POINTAGE = 3.0
-    SEUIL_CONFIANCE = 0.65
+    DELAI_AUTOMATIQUE = 3.0
+    SEUIL_GESTE = 0.65
+    SEUIL_PAROLE = 0.45
+    SEUIL_CONTROLE = 0.20  # Mots courts SAPI : valider a ete observe a 0,214.
 
     def __init__(self, emettre=lambda message: None, horloge=time.monotonic):
         self.emettre = emettre
@@ -47,7 +50,7 @@ class ControleurFusion:
         self.objets = []
         self.prochain_id = 1
         self.etat = "REPOS"
-        self.retour = "Pret : combiner les modalites, puis dire valider."
+        self.retour = "Pret : combiner les modalites. Execution automatique apres 3 s."
 
     def informer(self, texte, etat=None):
         self.retour = texte
@@ -94,11 +97,14 @@ class ControleurFusion:
 
     def parole(self, phrase, confiance=1.0):
         self.verifier_delai()
-        if not self.SEUIL_CONFIANCE <= confiance <= 1:
-            self.informer("Parole ignoree : confiance insuffisante.")
-            return
         texte = normaliser(phrase)
-        texte = {"cetobjet": "cet objet", "cettecouleur": "de cette couleur"}.get(texte, texte)
+        texte = {"cetobjet": "cet objet", "cettecouleur": "de cette couleur",
+                 "validez": "valider", "valide": "valider", "confirmer": "valider",
+                 "confirmer la commande": "valider", "valider la commande": "valider"}.get(texte, texte)
+        seuil = self.SEUIL_CONTROLE if texte in {"valider", "annuler"} else self.SEUIL_PAROLE
+        if not seuil <= confiance <= 1:
+            self.informer(f"Parole ignoree : confiance {confiance:.2f}, seuil {seuil:.2f}.")
+            return
         if texte == "annuler":
             self.reinitialiser()
             return
@@ -129,7 +135,7 @@ class ControleurFusion:
                 self.reference("point_couleur" if "couleur" in terme else "destination" if terme == "ici" else "source")
             self.resoudre()
             if self.etat != "AMBIGUITE":
-                self.informer("Parole recue : completer puis dire valider.")
+                self.informer("Parole recue : completer. Execution apres 3 s si la commande est prete.")
         except ValueError as erreur:
             self.informer(str(erreur), "ERREUR")
 
@@ -137,7 +143,7 @@ class ControleurFusion:
         self.verifier_delai()
         nom = normaliser(nom)
         nom = {"circle": "cercle", "diamond": "losange", "move": "deplacer"}.get(nom, nom)
-        if nom not in FORMES | {"deplacer"} or not self.SEUIL_CONFIANCE <= confiance <= 1:
+        if nom not in FORMES | {"deplacer"} or not self.SEUIL_GESTE <= confiance <= 1:
             self.informer("Geste inconnu ou confiance insuffisante.")
             return
         if self.etat == "ERREUR":
@@ -166,6 +172,23 @@ class ControleurFusion:
                 self.informer("Pointage recu.")
         except ValueError as erreur:
             self.informer(str(erreur), "ERREUR")
+
+    def essayer_execution_automatique(self):
+        """La cloture vocale est facultative : attendre les derniers complements."""
+        self.verifier_delai()
+        c = self.contexte
+        if self.etat != "COLLECTE" or c.dernier_evenement is None:
+            return
+        if self.horloge() - c.dernier_evenement < self.DELAI_AUTOMATIQUE:
+            return
+        if c.references or len(c.modalites()) < 2:
+            return
+        if c.point_couleur is not None and c.couleur is None:
+            return
+        if c.action == "creer" and c.forme is not None:
+            return self.valider()
+        if c.action == "deplacer" and c.source is not None and c.destination is not None:
+            return self.valider()
 
     def valider(self):
         self.verifier_delai()

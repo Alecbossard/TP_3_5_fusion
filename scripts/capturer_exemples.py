@@ -45,7 +45,8 @@ def main():
                                      ('triangle','bleu',180,400),('losange','rouge',400,400)]:
             moteur.parole(f'créer un {forme} {couleur} ici')
             moteur.pointage(x,y)
-            assert moteur.valider() is not None
+            time.sleep(moteur.DELAI_AUTOMATIQUE + .1)
+            assert moteur.essayer_execution_automatique() is not None
             messages.get(timeout=25)
         dossier = RACINE / 'docs'
         dossier.mkdir(exist_ok=True)
@@ -55,7 +56,8 @@ def main():
         moteur.parole('déplacer ce cercle rouge ici')
         moteur.pointage(180,180)
         moteur.pointage(600,300)
-        assert moteur.valider() is not None
+        time.sleep(moteur.DELAI_AUTOMATIQUE + .1)
+        assert moteur.essayer_execution_automatique() is not None
         messages.get(timeout=5)
         time.sleep(.2)
         ImageGrab.grab(window=hwnd).save(dossier / 'capture_deplacement.png')

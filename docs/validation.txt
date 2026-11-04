@@ -1,63 +1,88 @@
 Windows : Windows-11-10.0.26200-SP0
 Python : 3.15.0 (tags/v3.15.0:d220409, Oct  9 2026, 11:55:56) [MSC v.1951 64 bit (AMD64)]
-Version : develop completee depuis le prototype
+Version finale : cloture automatique apres 3 s, validation vocale facultative
 
 $ C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\python.exe -m unittest discover -s tests -v
-test_24_permutations_voix_geste_couleur_position (test_fusion.FusionTests.test_24_permutations_voix_geste_couleur_position) ... ok
-test_ambiguite_et_absence_de_couleur (test_fusion.FusionTests.test_ambiguite_et_absence_de_couleur) ... ok
-test_attributs_optionnels_et_valider_obligatoire (test_fusion.FusionTests.test_attributs_optionnels_et_valider_obligatoire) ... ok
-test_aucune_commande_monomodale_ni_geste_redondant (test_fusion.FusionTests.test_aucune_commande_monomodale_ni_geste_redondant) ... ok
-test_clic_avant_apres_et_limite_trois_secondes (test_fusion.FusionTests.test_clic_avant_apres_et_limite_trois_secondes) ... ok
-test_conflit_annulation_et_timeout (test_fusion.FusionTests.test_conflit_annulation_et_timeout) ... ok
-test_creations_toutes_formes_couleurs_et_ordres (test_fusion.FusionTests.test_creations_toutes_formes_couleurs_et_ordres) ... ok
-test_deplacements_voix_et_geste_toutes_formes (test_fusion.FusionTests.test_deplacements_voix_et_geste_toutes_formes) ... ok
-test_entrees_invalides (test_fusion.FusionTests.test_entrees_invalides) ... ok
-test_palette_absente_ne_modifie_pas_la_scene (test_fusion.FusionTests.test_palette_absente_ne_modifie_pas_la_scene) ... ok
-test_prelevement_couleur_deux_ordres (test_fusion.FusionTests.test_prelevement_couleur_deux_ordres) ... ok
-test_protocoles_sra5_et_onedollar (test_fusion.FusionTests.test_protocoles_sra5_et_onedollar) ... ok
-test_reinitialisation_et_pas_de_double_execution (test_fusion.FusionTests.test_reinitialisation_et_pas_de_double_execution) ... ok
-test_superposition_et_desambiguïsation (test_fusion.FusionTests.test_superposition_et_desambiguïsation) ... ok
-test_reconnaissance_des_cinq_gestes (test_gestes_processing.GestesProcessingTests.test_reconnaissance_des_cinq_gestes) ... Finished.
-ok
-test_boutons_simulateur_sur_le_bus_reel (test_interface.InterfaceTests.test_boutons_simulateur_sur_le_bus_reel) ... rectangle -> rectangle score=0.9584561
-triangle -> triangle score=0.8456684
-losange -> losange score=0.9958298
-deplacer -> deplacer score=0.96975374
-cercle -> cercle score=0.999974
-5 gestes independants et trace immobile : OK
-Apprentissage, export/import et conservation de deux variantes : OK
-
-Attendre la decouverte Ivy puis renvoyer la phrase.
-REPOS : Pret : combiner les modalites, puis dire valider.
-RECU sra5 Parsed='creer' Confidence=1 NP=2 Num_A=0
-COLLECTE : Parole recue : completer puis dire valider.
-RECU sra5 Parsed='annuler' Confidence=1 NP=3 Num_A=0
-REPOS : Commande annulee.
-C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=836, family=2, type=2, proto=0, laddr=('0.0.0.0', 2049)>
-  self._target(*self._args, **self._kwargs)
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-ok
-test_palette_processing_creation_et_deplacement (test_ivy.IvyTests.test_palette_processing_creation_et_deplacement) ... C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=812, family=2, type=2, proto=0, laddr=('0.0.0.0', 2049)>
-  self._target(*self._args, **self._kwargs)
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
-ok
-test_synthese_ppilot5 (test_ivy.IvyTests.test_synthese_ppilot5) ... C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=712, family=2, type=2, proto=0, laddr=('0.0.0.0', 2045)>
-  self._target(*self._args, **self._kwargs)
-ResourceWarning: Enable tracemalloc to get the object allocation traceback
-Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
-ok
-
-----------------------------------------------------------------------
-Ran 18 tests in 17.013s
-
-OK
+test_24_permutations_voix_geste_couleur_position (test_fusion.FusionTests.test_24_permutations_voix_geste_couleur_position) ... ok
+test_ambiguite_et_absence_de_couleur (test_fusion.FusionTests.test_ambiguite_et_absence_de_couleur) ... ok
+test_attributs_optionnels_et_validation_immediate (test_fusion.FusionTests.test_attributs_optionnels_et_validation_immediate) ... ok
+test_aucune_commande_monomodale_ni_geste_redondant (test_fusion.FusionTests.test_aucune_commande_monomodale_ni_geste_redondant) ... ok
+test_auto_attend_les_complements_optionnels (test_fusion.FusionTests.test_auto_attend_les_complements_optionnels) ... ok
+test_auto_refuse_monomodal_incomplet_et_annule (test_fusion.FusionTests.test_auto_refuse_monomodal_incomplet_et_annule) ... ok
+test_clic_avant_apres_et_limite_trois_secondes (test_fusion.FusionTests.test_clic_avant_apres_et_limite_trois_secondes) ... ok
+test_conflit_annulation_et_timeout (test_fusion.FusionTests.test_conflit_annulation_et_timeout) ... ok
+test_creations_toutes_formes_couleurs_et_ordres (test_fusion.FusionTests.test_creations_toutes_formes_couleurs_et_ordres) ... ok
+test_deplacement_automatique (test_fusion.FusionTests.test_deplacement_automatique) ... ok
+test_deplacements_voix_et_geste_toutes_formes (test_fusion.FusionTests.test_deplacements_voix_et_geste_toutes_formes) ... ok
+test_entrees_invalides (test_fusion.FusionTests.test_entrees_invalides) ... ok
+test_execution_automatique_sans_valider (test_fusion.FusionTests.test_execution_automatique_sans_valider) ... ok
+test_palette_absente_ne_modifie_pas_la_scene (test_fusion.FusionTests.test_palette_absente_ne_modifie_pas_la_scene) ... ok
+test_prelevement_couleur_deux_ordres (test_fusion.FusionTests.test_prelevement_couleur_deux_ordres) ... ok
+test_protocoles_sra5_et_onedollar (test_fusion.FusionTests.test_protocoles_sra5_et_onedollar) ... ok
+test_reinitialisation_et_pas_de_double_execution (test_fusion.FusionTests.test_reinitialisation_et_pas_de_double_execution) ... ok
+test_scores_reels_sra5_et_controle_court (test_fusion.FusionTests.test_scores_reels_sra5_et_controle_court) ... ok
+test_superposition_et_desambiguïsation (test_fusion.FusionTests.test_superposition_et_desambiguïsation) ... ok
+test_reconnaissance_des_cinq_gestes (test_gestes_processing.GestesProcessingTests.test_reconnaissance_des_cinq_gestes) ... ok
+test_boutons_simulateur_sur_le_bus_reel (test_interface.InterfaceTests.test_boutons_simulateur_sur_le_bus_reel) ... rectangle -> rectangle score=0.9584561
+triangle -> triangle score=0.8456684
+losange -> losange score=0.9958298
+deplacer -> deplacer score=0.96975374
+cercle -> cercle score=0.999974
+5 gestes independants et trace immobile : OK
+Apprentissage, export/import et conservation de deux variantes : OK
+
+Attendre la decouverte Ivy puis renvoyer la phrase.
+REPOS : Pret : combiner les modalites. Execution automatique apres 3 s.
+RECU sra5 Parsed='creer' Confidence=1 NP=2 Num_A=0
+COLLECTE : Parole recue : completer. Execution apres 3 s si la commande est prete.
+RECU sra5 Parsed='annuler' Confidence=1 NP=3 Num_A=0
+REPOS : Commande annulee.
+C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=868, family=2, type=2, proto=0, laddr=('0.0.0.0', 2049)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_creation_automatique_vers_palette_sans_mot_de_validation (test_interface.InterfaceTests.test_creation_automatique_vers_palette_sans_mot_de_validation) ... RECU sra5 Parsed='creer un cercle rouge ici' Confidence=1 NP=1 Num_A=0
+COLLECTE : Parole recue : completer. Execution apres 3 s si la commande est prete.
+C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=840, family=2, type=2, proto=0, laddr=('0.0.0.0', 2049)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+RECU Palette Point x=180 y=180
+COLLECTE : Pointage recu.
+RECU Palette Pret
+ENVOI Palette Afficher id=1 forme=CERCLE couleur=ROUGE x=180 y=180
+REPOS : Objet 1 cercle rouge : creer effectue.
+Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
+Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
+Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
+C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=1156, family=2, type=2, proto=0, laddr=('0.0.0.0', 2050)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=1128, family=2, type=2, proto=0, laddr=('0.0.0.0', 2050)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_palette_processing_creation_et_deplacement (test_ivy.IvyTests.test_palette_processing_creation_et_deplacement) ... C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=868, family=2, type=2, proto=0, laddr=('0.0.0.0', 2050)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
+ok
+test_synthese_ppilot5 (test_ivy.IvyTests.test_synthese_ppilot5) ... C:\Users\crg4731a\AppData\Local\Python\pythoncore-3.15-64\Lib\threading.py:1160: ResourceWarning: unclosed <socket.socket fd=1248, family=2, type=2, proto=0, laddr=('0.0.0.0', 2045)>
+  self._target(*self._args, **self._kwargs)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Connexion Ivy interrompue : [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant
+ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 27.042s
+
+OK
 
 Code de retour : 0
 
 $ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verifier_grammaire.ps1
-SAPI fr-FR : 60 phrases et valeur semantique : OK
-Emulation linguistique uniquement : ne valide pas le microphone.
+SAPI fr-FR : 64 phrases et valeur semantique : OK
+Trois assemblages incoherents refuses : OK
+Emulation linguistique uniquement : ne valide pas le microphone.
 
 Code de retour : 0
 

@@ -9,7 +9,7 @@ import fr.dgac.ivy.*;
 TreeMap<Integer, Forme> formes = new TreeMap<Integer, Forme>();
 ConcurrentLinkedQueue<String[]> commandesIvy = new ConcurrentLinkedQueue<String[]>();
 Ivy bus;
-String retour = "Palette prete. Combiner parole, geste et pointage, puis valider.";
+String retour = "Palette prete. Commande complete : execution apres 3 s sans complement.";
 
 void setup() {
   size(800, 600);

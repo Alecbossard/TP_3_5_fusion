@@ -1,37 +1,52 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- Orthographique SAPI/SRGS : lancer sra5 avec -p off.
-     Fragments cumulables; le controleur verifie les gardes multimodales.
-     Autonome : aucun DTD/XSD externe. Valeur semantique technique pour sra5. -->
-<grammar xmlns="http://www.w3.org/2001/06/grammar"
-         version="1.0" xml:lang="fr-FR" mode="voice" root="commande" tag-format="semantics/1.0">
+<!-- SAPI/SRGS, sra5 -p off. Fragments ou phrase complete, sans assemblages arbitraires. -->
+<grammar xmlns="http://www.w3.org/2001/06/grammar" version="1.0"
+         xml:lang="fr-FR" mode="voice" root="commande" tag-format="semantics/1.0">
   <rule id="commande" scope="public">
     <one-of>
-      <item>valider</item>
+      <item weight="3">valider</item>
+      <item weight="3">validez</item>
+      <item weight="3">confirmer</item>
+      <item weight="3">confirmer la commande</item>
+      <item weight="3">valider la commande</item>
       <item>annuler</item>
-      <item repeat="1-8"><ruleref uri="#fragment"/></item>
+      <item>
+        <one-of><item>créer</item><item>dessiner</item></one-of>
+        <item repeat="0-1"><ruleref uri="#forme"/></item>
+        <item repeat="0-1"><ruleref uri="#attributs"/></item>
+      </item>
+      <item>
+        déplacer
+        <item repeat="0-1"><ruleref uri="#source"/></item>
+        <item repeat="0-1"><ruleref uri="#attributs"/></item>
+      </item>
+      <item><ruleref uri="#forme"/><item repeat="0-1"><ruleref uri="#attributs"/></item></item>
+      <item><ruleref uri="#source"/><item repeat="0-1"><ruleref uri="#attributs"/></item></item>
+      <item><ruleref uri="#attributs"/></item>
     </one-of>
-    <!-- sra5 lit aussi Semantics.Value pour son affichage en mode Text. -->
+    <!-- Valeur lue par l'affichage sra5 meme en mode Text : evite une exception. -->
     <tag>out = "commande";</tag>
   </rule>
-  <rule id="fragment">
+  <rule id="nom_forme">
+    <one-of><item>rectangle</item><item>cercle</item><item>triangle</item><item>losange</item></one-of>
+  </rule>
+  <rule id="forme">
+    <item repeat="0-1"><one-of><item>un</item><item>une</item><item>le</item><item>la</item></one-of></item>
+    <ruleref uri="#nom_forme"/>
+  </rule>
+  <rule id="source">
+    <one-of><item>cet objet</item><item>cette forme</item><item>ce <ruleref uri="#nom_forme"/></item></one-of>
+  </rule>
+  <rule id="couleur">
     <one-of>
-      <item>créer</item>
-      <item>dessiner</item>
-      <item>déplacer</item>
-      <item>
-        <item repeat="0-1">
-          <one-of><item>un</item><item>une</item><item>ce</item><item>le</item><item>la</item></one-of>
-        </item>
-        <one-of><item>rectangle</item><item>cercle</item><item>triangle</item><item>losange</item></one-of>
-      </item>
-      <item>
-        <item repeat="0-1">en</item>
-        <one-of><item>rouge</item><item>vert</item><item>bleu</item></one-of>
-      </item>
-      <item>cet objet</item>
-      <item>cette forme</item>
-      <item>ici</item>
+      <item><item repeat="0-1">en</item><one-of><item>rouge</item><item>vert</item><item>bleu</item></one-of></item>
       <item><item repeat="0-1">de</item> cette couleur</item>
+    </one-of>
+  </rule>
+  <rule id="attributs">
+    <one-of>
+      <item><ruleref uri="#couleur"/><item repeat="0-1">ici</item></item>
+      <item>ici<item repeat="0-1"><ruleref uri="#couleur"/></item></item>
     </one-of>
   </rule>
 </grammar>

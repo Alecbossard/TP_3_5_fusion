@@ -44,7 +44,7 @@ def diagramme(classes):
         fleche(255,140,255,85,'contient')
     else:
         boite(0,140,'REPOS',['entree -> collecte','annuler / delai -> reset'])
-        boite(180,140,'COLLECTE',['stocker et apparier','valider -> verifier'])
+        boite(180,140,'COLLECTE',['stocker et apparier','3 s ou valider -> verifier'])
         boite(360,140,'ATTENTE',['incomplet ou palette absente','complement -> collecte'])
         boite(0,25,'ERREUR',['conflit ou prelevement vide','annuler / delai -> repos'])
         boite(180,25,'EXECUTION',['garde satisfaite','succes -> repos'])

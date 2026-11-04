@@ -10,7 +10,8 @@ try {
     $grammaireTP = New-Object System.Speech.Recognition.Grammar((Join-Path $racineTP 'grammaire_fusion.grxml'))
     $moteurTP.LoadGrammar($grammaireTP)
     $phrasesTP = @('créer','dessiner','déplacer','cet objet','cette forme','ici',
-                  'de cette couleur','rouge','vert','bleu','valider','annuler')
+                  'de cette couleur','rouge','vert','bleu','valider','validez','confirmer',
+                  'confirmer la commande','valider la commande','annuler')
     foreach ($formeTP in @('rectangle','cercle','triangle','losange')) {
         $phrasesTP += "créer un $formeTP"
         $phrasesTP += "créer un $formeTP de cette couleur ici"
@@ -28,5 +29,11 @@ try {
         }
     }
     Write-Output ("SAPI fr-FR : " + $phrasesTP.Count + ' phrases et valeur semantique : OK')
+    foreach ($phraseTP in @('un rectangle créer cercle rouge ici','créer cercle triangle','valider annuler')) {
+        if ($null -ne $moteurTP.EmulateRecognize($phraseTP)) {
+            throw "Assemblage incoherent accepte : $phraseTP"
+        }
+    }
+    Write-Output 'Trois assemblages incoherents refuses : OK'
     Write-Output 'Emulation linguistique uniquement : ne valide pas le microphone.'
 } finally { $moteurTP.Dispose() }

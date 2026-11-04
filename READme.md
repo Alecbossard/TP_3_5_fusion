@@ -31,28 +31,36 @@ réel dans tous les modes; le simulateur envoie le format sra5 demandé.
 
 ## Essayer les commandes
 
-Chaque commande se termine par **valider**. **Annuler** efface la commande,
-sans effacer les formes. Un clic seul ne crée, ne déplace et ne recolorie rien.
+Une commande complète s'exécute **après 3 secondes sans nouveau complément**.
+« Valider », « confirmer » ou « confirmer la commande » permettent de l'exécuter
+immédiatement, mais ne sont pas nécessaires. Le sujet n'impose aucun mot de clôture.
+**Annuler** efface la commande sans effacer les formes.
+Un clic seul ne crée, ne déplace et ne recolorie rien.
 
 | Action | Séquence |
 |---|---|
-| Créer avec un geste | Dire « créer », tracer une forme dans OneDollarIvy, dire « valider » |
-| Créer à un endroit | Dire « créer un cercle rouge ici », cliquer dans la palette, dire « valider » |
-| Couleur avant/après la position | « créer un triangle bleu ici » ou « créer un triangle ici bleu », clic, « valider » |
-| Prélever une couleur | « créer un losange de cette couleur ici », clic sur l'objet coloré, clic destination, « valider » |
-| Ordre inverse du prélèvement | « créer un losange ici de cette couleur », clic destination, clic couleur, « valider » |
-| Déplacer par la voix | « déplacer cet objet », clic source, « ici », clic destination, « valider » |
-| Déplacer par le geste | Tracer la flèche, dire « cet objet », clic source, dire « ici », clic destination, « valider » |
-| Désambiguïser | « déplacer ce rectangle rouge ici », clic source, clic destination, « valider » |
+| Créer avec un geste | Dire « créer », tracer une forme dans OneDollarIvy, attendre 3 s |
+| Créer à un endroit | Dire « créer un cercle rouge ici », cliquer dans la palette, attendre 3 s |
+| Couleur avant/après la position | « créer un triangle bleu ici » ou « créer un triangle ici bleu », clic, attendre 3 s |
+| Prélever une couleur | « créer un losange de cette couleur ici », clic sur l'objet coloré, clic destination, attendre 3 s |
+| Ordre inverse du prélèvement | « créer un losange ici de cette couleur », clic destination, clic couleur, attendre 3 s |
+| Déplacer par la voix | « déplacer cet objet », clic source, « ici », clic destination, attendre 3 s |
+| Déplacer par le geste | Tracer la flèche, dire « cet objet », clic source, dire « ici », clic destination, attendre 3 s |
+| Désambiguïser | « déplacer ce rectangle rouge ici », clic source, clic destination, attendre 3 s |
 
 Formes : rectangle, cercle, triangle, losange. Couleurs : rouge, vert, bleu.
 Sans couleur/position : bleu au centre (400,300). La position est le centre
 de la forme. Chaque désignation requiert son propre clic, au plus 3 secondes
 avant ou après la parole. Trente secondes d'inactivité annulent la commande.
 Les attributs peuvent être envoyés dans des phrases séparées et dans un ordre
-différent. En cas de conflit, dire « annuler »; en cas de superposition,
+différent. Ajouter les attributs optionnels dans les 3 s qui suivent le dernier
+complément d'une commande déjà complète. En cas de conflit, dire « annuler »; en cas de superposition,
 préciser forme/couleur. Deux objets identiques superposés restent ambigus :
 annuler puis pointer une partie exclusive plutôt que choisir arbitrairement.
+
+Seuils de confiance : parole 0,45; « valider/annuler » 0,20; geste 0,65.
+Les mots de contrôle courts reçoivent parfois un faible score SAPI malgré une
+bonne reconnaissance. Ils restent soumis aux gardes de complétude/multimodalité.
 
 Le moteur refuse une phrase entièrement vocale sans information complémentaire,
 ainsi qu'un geste répétant seulement la forme déjà prononcée.
@@ -82,7 +90,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verifier_grammaire.p
 
 Les tests incluent les règles de fusion, la vraie palette Java sur Ivy,
 la reconnaissance/apprentissage Java, Tkinter et la confirmation de ppilot5.
-Le test de synthèse fait entendre une courte phrase. SAPI vérifie 60 phrases
+Le test de synthèse fait entendre une courte phrase. SAPI vérifie 64 phrases
 par émulation linguistique; cela ne prouve pas une commande complète au micro.
 Les résultats de cette machine sont dans [docs/validation.txt](docs/validation.txt).
 

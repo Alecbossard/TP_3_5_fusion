@@ -47,7 +47,7 @@ class Application:
         root.title("Fusion - simulateur vocal et journal Ivy")
         root.geometry("600x510+840+30")
         ttk.Label(root, text="Parler au microphone ou simuler une phrase ici.\n"
-                  "Dessiner dans OneDollarIvy, pointer dans la palette, puis valider.", padding=10).pack()
+                  "Commande complete : execution apres 3 s sans complement. Valider est facultatif.", padding=10).pack()
         self.phrase = tk.StringVar(value="créer un cercle rouge ici")
         entree = ttk.Entry(root, textvariable=self.phrase, width=65)
         entree.pack(padx=10, pady=5)
@@ -97,6 +97,7 @@ class Application:
             else:
                 traiter_message(self.moteur, message)
         self.moteur.verifier_delai()
+        self.moteur.essayer_execution_automatique()
         self.statut.set(self.moteur.etat + " | " + self.moteur.retour)
         if self.moteur.retour != self.dernier_retour:
             self.log(self.moteur.etat + " : " + self.moteur.retour)

@@ -35,13 +35,59 @@ class FusionTests(unittest.TestCase):
                     self.m.pointage(150, 200)
             self.assertEqual(self.m.valider().forme, "rectangle", ordre)
 
-    def test_attributs_optionnels_et_valider_obligatoire(self):
+    def test_attributs_optionnels_et_validation_immediate(self):
         self.m.geste("cercle")
         self.m.parole("créer")
         self.assertEqual(self.m.objets, [])
         objet = self.m.valider()
         self.assertEqual((objet.couleur, objet.x, objet.y), ("bleu", 400, 300))
         self.assertEqual(self.m.etat, "REPOS")
+
+    def test_execution_automatique_sans_valider(self):
+        self.m.parole('créer un cercle rouge ici', .85)
+        self.m.pointage(200, 180)
+        self.temps = 2.99
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.temps = 3
+        self.assertEqual(self.m.essayer_execution_automatique().couleur, 'rouge')
+        self.temps = 6
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.assertEqual(len(self.m.objets), 1)
+
+    def test_auto_attend_les_complements_optionnels(self):
+        self.m.parole('créer')
+        self.m.geste('triangle')
+        self.temps = 2
+        self.m.parole('rouge')
+        self.temps = 4
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.m.parole('ici')
+        self.m.pointage(300, 200)
+        self.temps = 7
+        objet = self.m.essayer_execution_automatique()
+        self.assertEqual((objet.couleur, objet.x, objet.y), ('rouge', 300, 200))
+
+    def test_auto_refuse_monomodal_incomplet_et_annule(self):
+        self.m.parole('créer un cercle rouge')
+        self.temps = 3
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.m.parole('ici')
+        self.temps = 6
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.m.parole('annuler')
+        self.temps = 9
+        self.assertIsNone(self.m.essayer_execution_automatique())
+        self.assertEqual(self.m.objets, [])
+
+    def test_deplacement_automatique(self):
+        objet = Objet(1, 'cercle', 'rouge', 100, 100)
+        self.m.objets = [objet]
+        self.m.parole('déplacer cet objet ici')
+        self.m.pointage(100, 100)
+        self.m.pointage(400, 300)
+        self.temps = 3
+        self.assertEqual(self.m.essayer_execution_automatique().id, 1)
+        self.assertEqual((objet.x, objet.y), (400, 300))
 
     def test_aucune_commande_monomodale_ni_geste_redondant(self):
         for avant in [False, True]:
@@ -133,10 +179,29 @@ class FusionTests(unittest.TestCase):
         self.m.pointage(-1, 100)
         self.assertIsNone(self.m.contexte.action)
         self.assertIsNone(self.m.contexte.forme)
-        for confiance in [0, .64, 1.1, float('nan')]:
+        for confiance in [0, .44, 1.1, float('nan')]:
             self.m.parole("créer", confiance)
+        for confiance in [0, .64, 1.1, float('nan')]:
             self.m.geste("rectangle", confiance)
         self.assertIsNone(self.m.contexte.action)
+
+    def test_scores_reels_sra5_et_controle_court(self):
+        traiter_message(self.m, 'sra5 Text=créer un cercle rouge ici Confidence=0,8492351')
+        self.m.pointage(200, 180)
+        traiter_message(self.m, 'sra5 Text=valider Confidence=0,2141329')
+        self.assertEqual(len(self.m.objets), 1)
+        self.assertEqual(self.m.objets[0].couleur, 'rouge')
+        # Un controle faible ne contourne pas les gardes multimodales.
+        self.m.parole('créer un cercle rouge', .55)
+        self.m.parole('valider', .21)
+        self.assertEqual(len(self.m.objets), 1)
+        self.m.parole('annuler', .21)
+        self.assertEqual(self.m.etat, 'REPOS')
+        self.m.parole('créer', .55)
+        self.assertEqual(self.m.contexte.action, 'creer')
+        self.m.geste('triangle')
+        self.m.parole('confirmer la commande', .21)
+        self.assertEqual(len(self.m.objets), 2)
 
     def test_protocoles_sra5_et_onedollar(self):
         for texte in ["sra5 Parsed='créer' Confidence='0,9' NP='1' Num_A='0'", "sra5 Text=créer Confidence=0.9"]:

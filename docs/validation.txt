@@ -1,5 +1,6 @@
 Linux — Python 3.12.16 — ivy-python 4.0 — écran virtuel Xvfb
 Commande : python -m unittest discover -s tests -v
+Les chemins absolus de la bibliothèque standard sont abrégés pour la portabilité du journal.
 
 test_cp1252_preserves_accents (test_encodage_ivy.EncodageTests.test_cp1252_preserves_accents) ... ok
 test_legacy_agent_over_real_tcp (test_encodage_ivy.EncodageTests.test_legacy_agent_over_real_tcp) ... Agent Ivy Windows détecté : réception des accents en CP1252.
@@ -36,7 +37,7 @@ test_spoken_shape_point (test_fusion.FusionTests.test_spoken_shape_point) ... ok
 test_text_sra (test_fusion.FusionTests.test_text_sra) ... ok
 test_timeout (test_fusion.FusionTests.test_timeout) ... ok
 test_two_references_consume_two_points (test_fusion.FusionTests.test_two_references_consume_two_points) ... ok
-test_three_windows_create_and_move (test_interface.InterfaceTests.test_three_windows_create_and_move) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py:1012: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=2, proto=0, laddr=('0.0.0.0', 2039)>
+test_three_windows_create_and_move (test_interface.InterfaceTests.test_three_windows_create_and_move) ... threading.py:1012: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=2, proto=0, laddr=('0.0.0.0', 2039)>
   self._target(*self._args, **self._kwargs)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 threading.py:1016: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('0.0.0.0', 38883)>

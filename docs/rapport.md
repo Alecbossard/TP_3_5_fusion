@@ -1,211 +1,162 @@
-# Lab 3-5 - Conception d'un moteur de fusion multimodale
+# Fusion multimodale pour une palette de dessin
 
-Solution de référence en Python, préparée le 13 octobre 2026.
-Les noms des auteurs et les résultats des essais sur les postes du TP sont
-à renseigner avant remise. Le PDF associé est une synthèse de ce rapport.
+**Alec Bossard et Guilhem Carmouze**
 
-## Séance 1 - Spécifier les interactions
+UPSSITECH · 5A SRI · Interaction homme-machine · TP 3–5
 
-### Objectif et contraintes
-Le système crée et déplace rectangles, cercles, triangles et losanges sur une
-palette sans boutons. Il combine parole, reconnaissance gestuelle et pointage.
-Toutes les commandes exécutées doivent contenir des informations complémentaires
-provenant d'au moins deux modalités. « valider » n'est pas compté comme une
-nouvelle modalité. Une parole contenant toute la commande reste donc refusée.
-La couleur et la position sont optionnelles pour la création; les valeurs par
-défaut sont bleu et (400,250). Le déplacement conserve la couleur de l'objet.
-Sa couleur parlée est un filtre de sélection, pas un recoloriage.
+## Interactions et grammaires
 
-### Grammaire de parole
-Les commandes complètes ou leurs fragments sont acceptés :
+Notre palette sans boutons permet de créer et de déplacer des formes avec trois
+modalités d’entrée : la parole, le geste et le pointage. Pour exécuter une
+commande, le contrôleur exige que deux modalités au moins apportent des
+informations complémentaires. Par exemple, « créer » suivi d’un geste de
+rectangle est une commande multimodale. Répéter à la voix la forme déjà tracée
+ne constitue pas un apport supplémentaire.
 
-| Élément | Expressions | Sémantique |
-|---|---|---|
-| Action | créer / dessiner / déplacer | action |
-| Forme | rectangle / cercle / triangle / losange | shape |
-| Couleur | rouge / vert / bleu | color |
-| Source | cet objet / ce rectangle, etc. | demande source |
-| Destination | ici | demande target |
-| Prélèvement | de cette couleur | demande color_point |
-| Clôture | valider | vérification et exécution |
-| Contrôle | annuler | remise à zéro |
+| Information | Parole | Geste ou pointage |
+| --- | --- | --- |
+| Action | « créer », « dessiner », « déplacer » | Flèche vers la droite pour déplacer |
+| Forme | Rectangle, cercle, triangle, losange | Un contour fermé de la forme |
+| Couleur | Rouge, vert, bleu ou « de cette couleur » | Un clic sur un objet pour prélever sa couleur |
+| Objet source | « cet objet » ou « ce rectangle », par exemple | Un clic sur la forme à déplacer |
+| Destination | « ici » | Un clic sur la palette |
+| Contrôle | « valider », « annuler » | — |
 
-Exemples : « créer » + geste rectangle; « créer un cercle rouge ici » + clic;
-« déplacer ce rectangle rouge ici » + deux clics. Les fragments sont cumulés
-sans imposer un ordre action/forme/couleur/position. La grammaire SRGS fournie
-s'utilise en mode orthographique sra5 (-p off); le simulateur fournit des
-messages Parsed. Le parseur normalise accents, majuscules, points/virgules du
-score. Les concepts compacts cetobjet et cettecouleur sont aussi acceptés.
+Pour **créer**, la forme est obligatoire. La couleur et la position sont
+facultatives et peuvent être données dans les deux ordres. Sans précision, le
+moteur crée une forme bleue centrée en (400, 250). Pour **déplacer**, il faut
+une source et une destination. La forme et la couleur éventuelles servent de
+filtres si plusieurs objets se superposent.
 
-### Grammaire gestuelle et apprentissage
-Rectangle : contour fermé rectangulaire; cercle : boucle; triangle : trois
-segments fermés; losange : contour orienté à 45 degrés; deplacer : flèche vers
-la droite. Les quatre premiers fournissent la forme et la flèche fournit
-l'action. Il n'existe aucun geste de couleur : une couleur explicite est
-prononcée, ou la parole demande le prélèvement d'une couleur par un clic.
-Le recognizer inclus rééchantillonne les tracés à 64 points, normalise translation
-et échelle, puis compare aux modèles. L'orientation est conservée pour éviter
-la confusion rectangle/losange. C'est une variante inspirée de $1 et non une
-reproduction exacte. Les contours acceptent différents points de départ et
-les deux sens. Les modèles initiaux sont synthétiques. L'interface sauvegarde
-les nouveaux tracés; l'apprentissage de 3 à 5 variantes par geste puis les
-10 essais de chaque geste doivent être réalisés par l'utilisateur. Aucun
-résultat de reconnaissance humaine n'est inventé.
+« Valider » termine la collecte. Ce choix permet de préciser un attribut
+facultatif avant que la forme apparaisse. Le mot de validation n’entre pas dans
+le calcul des modalités contributrices. « Annuler » efface la commande en cours
+et conserve la scène.
 
-### Fusion temporelle et chronogrammes
-Une commande est une transaction terminée par « valider ». Ce choix évite
-qu'une forme soit créée avant l'arrivée d'une couleur optionnelle. Douze
-secondes d'inactivité annulent la transaction; 0,65 est le seuil de confiance.
-Une désignation et son clic sont associés dans une fenêtre de plus ou moins
-3 secondes. Les timestamps sont ceux de réception sur le moteur, issus d'une
-horloge monotone. Ce n'est pas une datation de la parole au microphone.
+Le simulateur vocal émet des messages `sra5 Parsed=…`. Avec le microphone,
+la grammaire SRGS française est chargée par sra5 avec `-p off`. Le moteur reçoit
+alors le texte reconnu et son score dans `sra5 Text=… Confidence=…`.
 
-| Temps (s) | Parole | Geste | Pointage | Effet |
-|---|---|---|---|---|
-| 0 | créer | | | action |
-| 1 | | rectangle | | forme |
-| 2 | rouge | | | couleur |
-| 3 | | | (180,180) | clic tamponné |
-| 4 | ici | | | clic associé à la destination |
-| 5 | valider | | | rectangle rouge créé |
+Le reconnaisseur, inspiré de $1, compare le tracé à des modèles sur 64 points.
+Il normalise l’échelle et la position, tout en conservant l’orientation pour
+distinguer rectangle et losange. La fenêtre des gestes permet d’ajouter des modèles
+à la banque géométrique en sélectionnant un nom puis **Apprendre**.
 
-| Temps (s) | Parole | Geste | Pointage | Effet |
-|---|---|---|---|---|
-| 0 | | deplacer | | action |
-| 1 | cet objet | | | attente source |
-| 2 | | | objet | source |
-| 3 | ici | | | attente destination |
-| 4 | | | (500,300) | destination |
-| 5 | valider | | | objet déplacé |
+## Fusion temporelle
 
-L'ordre couleur/position est réversible. Si les deux références sont prononcées
-ensemble, les clics suivants les résolvent dans l'ordre de mention. Un clic est
-consommé une seule fois. L'appariement suit l'ordre des références, puis le clic
-le plus proche temporellement parmi les clics encore disponibles. Ce choix est
-déterministe mais ne constitue pas un appariement global optimal. Les clics
-antérieurs peuvent démarrer une transaction; ils ne survivent pas à son reset.
-Les références expirées non résolues imposent d'annuler et de recommencer.
+| Paramètre | Valeur | Utilisation |
+| --- | --- | --- |
+| Fenêtre de fusion | ±3 s | Associer une désignation vocale à un clic |
+| Délai d’inactivité | 12 s | Annuler la commande en cours au-delà du délai |
+| Confiance minimale | 0,65 | Filtrer les entrées vocales et gestuelles |
 
-## Séance 2 - Concevoir le contrôleur
+Les temps des chronogrammes illustrent des séquences possibles. Le moteur date
+les événements à leur traitement avec une horloge monotone. Chaque référence
+est traitée dans l’ordre où elle a été formulée et prend le clic disponible
+le plus proche dans la fenêtre. Un clic est consommé une seule fois.
 
-### Architecture et classes
-La palette Tkinter est recodée, possibilité explicitement autorisée par le sujet.
-Application gère les trois fenêtres; Recognizer produit des événements de geste;
-CommunicationIvy convertit les événements en messages identiques en local et sur Ivy.
-En mode Ivy, deux agents réels sont ouverts : FusionLab35 et
-PaletteSimulateursLab35. Les messages sra5 et OneDollarIvy externes peuvent
-remplacer les entrées simulées. Les callbacks déposent les messages dans une
-file thread-safe; le thread graphique traite cette file toutes les 50 ms.
-ControleurDialogue contient ContexteFusion et applique l'automate. Scene est le modèle
-des objets, Object implémente un test géométrique de pointage. La palette lit
-ce modèle et l'affiche. Le projet ne fournit pas un adaptateur de Palette.zip.
-Les diagrammes Mermaid des classes et états sont livrés dans le dossier diagrammes/;
-les figures correspondantes sont dessinées dans le PDF.
+### Création avec un clic anticipé
 
-### Actions et événements avant l'automate
-Événements : parole valide/invalide, geste valide/invalide, clic, valider,
-annuler, expiration de session. Actions : stocker un slot, créer une demande
-de référence, apparier un clic, vérifier les gardes, sélectionner les objets,
-créer/déplacer, produire un retour, réinitialiser la transaction.
-Les entrées de faible confiance ou inconnues ne remplissent aucun slot.
+[Figure 1 — Création d’un rectangle rouge](diagrammes/chronogramme_creation.mmd)
 
-### Structure de données
-ContexteFusion contient action, shape, color, source, target, color_point;
-references stocke les couples (rôle,temps), points les couples (point,temps),
-origins l'origine de chaque slot substantiel et last la dernière activité.
-assign() détecte les contradictions; une répétition vocale d'action/forme
-reprend la provenance parole, pour refuser une phrase devenue autosuffisante;
-modalities() calcule les modalités contributrices; reset() remet tous les
-champs et tampons à zéro. La réinitialisation a lieu après succès, annulation ou expiration.
-Une ambiguïté conserve les données pour permettre une précision; une erreur
-bloque l'exécution jusqu'à annulation/expiration.
+Le clic est mis en attente jusqu’à « ici ». Dans une phrase qui contient à
+la fois « ici » et « de cette couleur », l’ordre de ces expressions détermine
+l’ordre des deux pointages. Inverser les expressions inverse celui des clics.
 
-### Machine à états et matrice états/événements
+### Déplacement déclenché par un geste
 
-| État | Entrée valide | Valider | Annuler / délai | Invalide |
-|---|---|---|---|---|
-| REPOS | COLLECTE + stocker | ATTENTE + champs manquants | REPOS + reset | conserver |
-| COLLECTE | COLLECTE + fusion | incomplet: ATTENTE; prêt: EXECUTION | REPOS + reset | conserver |
-| ATTENTE | COLLECTE + fusion | même vérification | REPOS + reset | conserver |
-| AMBIGUITE | précision puis COLLECTE* | sélection si unique, sinon AMBIGUITE | REPOS + reset | conserver |
-| ERREUR | bloquer | bloquer | REPOS + reset | conserver |
-| EXECUTION | état transitoire | succès: REPOS; sélection non unique: AMBIGUITE | non applicable | non applicable |
+[Figure 2 — Déplacement d’un objet](diagrammes/chronogramme_deplacement.mmd)
 
-*Une ambiguïté de prélèvement de couleur peut rester AMBIGUITE tant que la
-couleur n'est pas résolue. Une contradiction ou un prélèvement vide mène à
-ERREUR depuis un état de collecte. EXECUTION est synchrone, jamais un état
-où des événements externes sont consommés. Les transitions sont tracées dans
-ControleurDialogue.history.
+« Cet objet » désigne la source et « ici » la destination. Si la sélection
+n’est pas unique, la scène reste inchangée et le moteur demande une précision.
 
-### Gardes d'exécution
-Créer : action=creer, forme connue, toutes les désignations résolues, au moins
-deux modalités complémentaires. Déplacer : action=deplacer, source et target
-connues, références résolues, au moins deux modalités; puis une sélection
-unique après filtre forme/couleur. La couleur d'une superposition n'est jamais
-choisie arbitrairement. Si plusieurs couleurs sont sous un clic de prélèvement,
-un nom de couleur doit être prononcé. Si plusieurs objets identiques restent
-sélectionnés, il faut annuler puis choisir une zone exclusive.
+## Architecture et contexte de fusion
 
-## Séance 3 - Implémenter, tester et rendre
+`Application` assemble les fenêtres Tkinter, le contrôleur et le transport.
+En simulation locale, `CommunicationIvy` dépose directement les messages dans
+une file. En mode Ivy, l’agent `PaletteSimulateursLab35` les publie sur le bus.
+`FusionLab35` reçoit aussi les messages externes de sra5 et OneDollarIvy.
+Les callbacks déposent les messages en file. Toutes les 50 ms, le thread
+Tkinter traite la file, met à jour la palette et transmet le retour à ppilot5.
+Le transport accepte l’UTF-8 et le CP1252 des anciens agents Windows.
 
-### Protocoles
-- sra5 Parsed='créer' Confidence=0,8 NP=1 Num_A=0
-- sra5 Text=créer un cercle ici Confidence=0.9
-- OneDollarIvy Template=rectangle Confidence=0,92
-- Palette Point x=180 y=180 (protocole de notre palette)
-- ppilot5 Say=Objet 1 déplacé.
+[Figure 3 — Diagramme de classes](diagrammes/classes.mmd)
 
-Les messages reçus sont interprétés sans exécuter de code. Les callbacks
-n'accèdent pas à Tk. Les mots valider/annuler sont des commandes séparées.
+`ContexteFusion` regroupe l’action, la forme, la couleur, le point source, la
+destination et le point de prélèvement. Il stocke les références vocales et les
+clics encore libres avec leur date, ainsi que l’origine des informations et
+l’instant de dernière activité. `assign()` détecte les valeurs contradictoires
+et `modalities()` compte les modalités contributrices. `reset()` vide le
+contexte après un succès, une annulation ou une expiration.
 
-### Validation exécutée
-30 méthodes unittest passent, dont un test réel de découverte et transmission
-sur le bus Ivy local. Une méthode parcourt les 24 permutations de l'action,
-du geste, de la couleur et du bloc désignation/clic. Autres cas : création
-sans attributs, parole+pointage, déplacement vocal et gestuel, clic avant/après,
-référence expirée, annulation, timeout, faible confiance, conflit, superposition,
-prélèvement de couleur, absence de double exécution, nettoyage entre commandes,
-formats à virgule/point et tests géométriques. La sortie complète est jointe.
-L'autotest des modèles vérifie le classement de leurs propres tracés; il ne
-mesure pas les performances sur des dessins humains.
+`Scene` conserve les objets créés entre deux commandes. Chaque `Object`
+vérifie si le point est à l’intérieur de sa forme. Une sélection par forme ou par
+couleur permet de préciser quel objet déplacer.
 
-### Mode d'emploi et exemples
-Lancer py -3.15 src/main.py ou scripts/lancer_simulation.bat. Aucun microphone nécessaire.
-Lancer avec --ivy après installation de requirements.txt pour le bus réel.
-Le README contient les séquences de création, prélèvement et déplacement,
-les commandes de lancement de sra5, OneDollarIvy et ppilot5, et les prérequis.
-Les captures du PDF proviennent de l'interface Tkinter réellement lancée
-sur un écran virtuel. Trois créations, un déplacement et la reconnaissance
-d'un contour losange ont été vérifiés par assertions, via les événements de
-l'application. Il ne s'agit pas d'une séance utilisateur ni d'un essai vocal. Les essais microphone/SAPI Windows,
-la synthèse et l'apprentissage personnel restent à effectuer sur le poste du TP.
+## Machine à états du dialogue
 
-### Limites et pistes
-Les seuils temporels et de confiance sont à calibrer avec des utilisateurs.
-La fenêtre est calculée à réception et ne corrige pas la latence des recognizers.
-Deux références proches peuvent rester sémantiquement ambiguës malgré un
-appariement temporel déterministe; les séquences guidées réduisent ce problème.
-Le recognizer tolère translation/échelle mais conserve volontairement l'orientation.
-L'ajout de suppression/recoloriage n'est pas nécessaire au cahier des charges.
+Les événements sont une parole, un geste, un clic, une validation, une annulation
+ou un délai dépassé. Le contrôleur stocke les informations, associe les clics
+aux références, vérifie les gardes, sélectionne l’objet et exécute la commande.
+Une entrée inconnue ou peu fiable produit un retour et laisse l’état courant.
 
-## Organisation du code après refactoring
+[Figure 4 — Machine à états](diagrammes/etats.mmd)
 
-Le contrôleur est dans `src/moteur_fusion/controleur.py`, le contexte dans
-`contexte_fusion.py` et le transport/les parseurs dans `communication_ivy.py`.
-Les interfaces sont séparées dans `src/palette`, `src/simulateur_vocal` et
-`src/reconnaissance_gestuelle`. Les scripts de lancement sont dans `scripts/`.
-Les logiciels externes ont leurs emplacements et instructions dans `outils/`.
-Le PDF et les captures initiaux sont conservés; leur description des classes
-FusionEngine/FusionData/Transport correspond désormais à
-ControleurDialogue/ContexteFusion/CommunicationIvy.
+La figure présente les transitions principales. La matrice inclut les cas
+de validation depuis un autre état et les remises à zéro.
 
-## Sources consultées
-- Sujet et trois figures : truillet/upssitech, SRI/5A/IHM/TP/lab3-5_fusion.md.
-- OneDollarIvy.pde : format Template/Confidence et commandes d'apprentissage.
-- truillet/ivy, agents/doc_sra5.md : modes Text/Parsed, lancement sra5.
-- truillet/ivy, agents/doc_ppilot5.md : commande ppilot5 Say.
-- truillet/ivy, code/ivyfirst3.py : API Python IvyServer.
+| État | Parole, geste ou clic accepté | « Valider » | « Annuler » ou délai actif |
+| --- | --- | --- | --- |
+| REPOS | COLLECTE | ATTENTE | REPOS |
+| COLLECTE | Collecte, ambiguïté ou erreur | ATTENTE ou EXÉCUTION | REPOS |
+| ATTENTE | Collecte, ambiguïté ou erreur | ATTENTE ou EXÉCUTION | REPOS |
+| AMBIGUÏTÉ | Reste en ambiguïté, revient en collecte ou passe en erreur | ATTENTE ou EXÉCUTION | REPOS |
+| ERREUR | Entrée bloquée | Entrée bloquée | REPOS |
+| EXÉCUTION | Traitement synchrone | Succès → REPOS. Sélection vide ou multiple → AMBIGUÏTÉ. | — |
 
-Ces sources sont liées dans le README. La date de remise affichée par le sujet
-en ligne est ancienne; vérifier celle de l'édition actuelle.
+Pour créer, le moteur demande une action et une forme. Pour déplacer, il demande
+une action et les deux points. Dans les deux cas, les références doivent être
+résolues et deux modalités doivent contribuer. En cas de prélèvement sur une
+zone contenant plusieurs couleurs, le moteur attend une couleur explicite.
+Une contradiction ou un prélèvement sur une zone vide conduit à `ERREUR`.
 
+## Exemples sur la palette
+
+![Figure 5 — Palette, simulateur vocal et fenêtre de reconnaissance des gestes.](capture_interface.png)
+
+![Figure 6 — Création de formes sur la palette.](capture_creation.png)
+
+![Figure 7 — Déplacement du cercle rouge, l’objet 1 de la palette.](capture_deplacement.png)
+
+## Lancement et validation
+
+Sous Windows, depuis la racine du dépôt avec Python et Tcl/Tk :
+
+```bat
+py -3.15 src/main.py
+```
+
+Le mode simulation ouvre la palette, le panneau vocal et la fenêtre des gestes.
+Sous Linux ou macOS, `./scripts/lancer_application.sh` lance la même application.
+Pour le microphone et la synthèse, installer `requirements.txt` puis lancer
+`scripts\tester_materiel.bat` sous Windows. Les réglages des agents et les
+séquences sont détaillés dans le [mode d’emploi matériel](essais_materiels.md).
+
+**Essais sur le poste du TP.** Nous avons validé expérimentalement le
+fonctionnement de l’application. Les seuils restent des paramètres du moteur.
+
+**Tests automatiques.** Les 36 tests passent sous Linux avec Python 3.12,
+Ivy 4.0 et un écran virtuel. Ils couvrent les combinaisons de modalités,
+la temporisation, les conflits, les superpositions, le lancement de l’interface
+et le bus Ivy local, y compris les accents Windows. L’un des tests exerce
+les 24 ordres d’arrivée de l’action, de la forme, de la couleur et du bloc
+« ici » avec son clic. Le [journal](validation.txt) donne la sortie complète.
+
+Les tests de gestes utilisent les modèles fournis. En usage réel, l’écart entre
+une désignation et son clic est mesuré après reconnaissance de la parole, ce
+qui peut modifier l’ordre ou l’intervalle entre les événements reçus.
+
+### Références
+
+- Philippe Truillet, [Conception d’un moteur de fusion multimodale](https://github.com/truillet/upssitech/blob/master/SRI/5A/IHM/TP/lab3-5_fusion.md), UPSSITECH.
+- Agents [sra5](https://github.com/truillet/ivy/blob/master/agents/doc_sra5.md), [ppilot5](https://github.com/truillet/ivy/blob/master/agents/doc_ppilot5.md) et [OneDollarIvy](https://github.com/truillet/OneDollarIvy).

@@ -1,13 +1,12 @@
 sequenceDiagram
- participant P as Parole
- participant G as Geste
- participant C as Pointage
- participant F as Fusion
- G->>F: deplacer
- P->>F: cet objet
- C->>F: clic source
- P->>F: ici
- C->>F: clic destination
- P->>F: valider
- Note over F: Déplacement si sélection unique
-
+    participant G as Geste
+    participant P as Parole
+    participant C as Pointage
+    participant F as Fusion
+    G->>F: 0 s · flèche
+    P->>F: 1 s · cet objet
+    C->>F: 2 s · clic source
+    P->>F: 3 s · ici
+    C->>F: 4 s · clic destination (500, 300)
+    P->>F: 5 s · valider
+    Note over C,F: Objet déplacé si la sélection est unique

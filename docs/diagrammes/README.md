@@ -1,9 +1,9 @@
-# Diagrammes de conception
+# Diagrammes du moteur de fusion
 
-Chaque fichier `.mmd` contient un seul diagramme Mermaid : classes, automate,
-chronogramme de création ou chronogramme de déplacement. Les ouvrir dans un
-éditeur Mermaid ou une extension VS Code prenant en charge ce format.
+Le [rapport PDF](../Rapport_Lab3_5.pdf) contient les figures et la matrice états/événements.
+Les sources sont au format Mermaid (`.mmd`).
 
-Après refactoring : `Application` assemble `CommunicationIvy`,
-`ControleurDialogue` et les trois interfaces. `ContexteFusion` et `Scene`
-restent indépendants des fenêtres et du réseau.
+- [Création avec clic avant « ici »](chronogramme_creation.mmd)
+- [Déplacement avec un geste](chronogramme_deplacement.mmd)
+- [Diagramme de classes](classes.mmd)
+- [Machine à états](etats.mmd)

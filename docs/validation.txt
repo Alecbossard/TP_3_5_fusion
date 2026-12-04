@@ -1,3 +1,12 @@
+Linux — Python 3.12.16 — ivy-python 4.0 — écran virtuel Xvfb
+Commande : python -m unittest discover -s tests -v
+
+test_cp1252_preserves_accents (test_encodage_ivy.EncodageTests.test_cp1252_preserves_accents) ... ok
+test_legacy_agent_over_real_tcp (test_encodage_ivy.EncodageTests.test_legacy_agent_over_real_tcp) ... Agent Ivy Windows détecté : réception des accents en CP1252.
+ok
+test_mixed_peers_formats (test_encodage_ivy.EncodageTests.test_mixed_peers_formats) ... ok
+test_multiple_frames_and_incomplete_tail (test_encodage_ivy.EncodageTests.test_multiple_frames_and_incomplete_tail) ... ok
+test_utf8_split_at_every_byte (test_encodage_ivy.EncodageTests.test_utf8_split_at_every_byte) ... ok
 test_all_orders_create (test_fusion.FusionTests.test_all_orders_create) ... ok
 test_bad_text_and_bounds (test_fusion.FusionTests.test_bad_text_and_bounds) ... ok
 test_cancel_clears_everything (test_fusion.FusionTests.test_cancel_clears_everything) ... ok
@@ -27,15 +36,16 @@ test_spoken_shape_point (test_fusion.FusionTests.test_spoken_shape_point) ... ok
 test_text_sra (test_fusion.FusionTests.test_text_sra) ... ok
 test_timeout (test_fusion.FusionTests.test_timeout) ... ok
 test_two_references_consume_two_points (test_fusion.FusionTests.test_two_references_consume_two_points) ... ok
-test_bus_roundtrip (test_ivy.IvyIntegration.test_bus_roundtrip) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py:1012: ResourceWarning: unclosed <socket.socket fd=8, family=2, type=2, proto=0, laddr=('0.0.0.0', 2035)>
+test_three_windows_create_and_move (test_interface.InterfaceTests.test_three_windows_create_and_move) ... /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py:1012: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=2, proto=0, laddr=('0.0.0.0', 2039)>
   self._target(*self._args, **self._kwargs)
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
-/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py:589: ResourceWarning: unclosed <socket.socket fd=6, family=2, type=1, proto=0, laddr=('0.0.0.0', 35099)>
-  if method() is not None:
+threading.py:1016: ResourceWarning: unclosed <socket.socket fd=5, family=2, type=1, proto=0, laddr=('0.0.0.0', 38883)>
+  del self._target, self._args, self._kwargs
 ResourceWarning: Enable tracemalloc to get the object allocation traceback
 ok
+test_bus_roundtrip (test_ivy.IvyIntegration.test_bus_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 30 tests in 1.033s
+Ran 36 tests in 1.175s
 
 OK
